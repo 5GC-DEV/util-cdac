@@ -6,7 +6,7 @@ package drsm
 import (
 	"fmt"
 
-	"github.com/omec-project/util/logger"
+	"github.com/5GC-DEV/util-cdac/logger"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
@@ -20,8 +20,7 @@ func (d *Drsm) podDownDetected() {
 		for _, k := range ids {
 			d.globalChunkTblMutex.Lock()
 			c, found := d.globalChunkTbl[k]
-			d.globalChunkTblMutex.RUnlock()
-
+			d.globalChunkTblMutex.Unlock()
 			logger.DrsmLog.Debugf("found: %v chunk: %v", found, c)
 			if found {
 				go c.claimChunk(d, owner)

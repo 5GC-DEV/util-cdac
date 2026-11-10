@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/omec-project/util/logger"
-	MongoDBLibrary "github.com/omec-project/util/mongoapi"
+	"github.com/5GC-DEV/util-cdac/logger"
+	MongoDBLibrary "github.com/5GC-DEV/util-cdac/mongoapi"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
 

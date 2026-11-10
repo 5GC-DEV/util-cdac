@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/omec-project/util/logger"
+	"github.com/5GC-DEV/util-cdac/logger"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
