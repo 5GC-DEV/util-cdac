@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/omec-project/util/logger"
+	"github.com/5GC-DEV/util-cdac/logger"
 	"go.uber.org/zap"
 )
 
