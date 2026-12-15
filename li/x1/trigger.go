@@ -22,7 +22,8 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/mtls"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // Requester is the requesting side of X1 — the role TS 103 221-1 calls the "ADMF". A
@@ -101,16 +102,17 @@ func newX1Client(tlsConfig *tls.Config, authenticated bool, role, identifier str
 }
 
 // bindingTLSConfig returns the TLS configuration an outbound X1 connection uses: the caller's
-// own, or the system defaults where none was given, with the clause 8.2.4 binding added to
-// its connection verification so a peer that does not bind identifier in role is refused
-// during the handshake. A verification the caller configured still runs, first. The caller's
-// configuration is cloned rather than changed, since it may serve other connections.
+// own, or the system defaults with a TLS 1.3 floor (mtls.DefaultMinVersion) where none was
+// given, with the clause 8.2.4 binding added to its connection verification so a peer that does
+// not bind identifier in role is refused during the handshake. A verification the caller
+// configured still runs, first. The caller's configuration is cloned rather than changed, since
+// it may serve other connections.
 func bindingTLSConfig(tlsConfig *tls.Config, authenticated bool, role, identifier string) *tls.Config {
 	if !authenticated {
 		return tlsConfig
 	}
 
-	cfg := &tls.Config{MinVersion: tls.VersionTLS12}
+	cfg := &tls.Config{MinVersion: mtls.DefaultMinVersion}
 	if tlsConfig != nil {
 		cfg = tlsConfig.Clone()
 	}

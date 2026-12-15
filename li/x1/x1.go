@@ -24,8 +24,8 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // maxRequestBytes bounds an X1 request body. A request carries provisioning messages,

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // TestTheDefaultClocksKeepTheMonotonicReading pins the property the keepalive watchdog and the

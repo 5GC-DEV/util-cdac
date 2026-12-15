@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // WatchTaskFaults reports both edges of the task-scoped conditions this element can

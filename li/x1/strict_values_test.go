@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // The cases here sit on the line between a message outside its schema, 1010, and a conformant

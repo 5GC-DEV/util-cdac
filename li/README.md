@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # li — Lawful Interception for SD-Core
 
-The packages under `github.com/omec-project/util/li` provide the in-network
+The packages under `github.com/5GC-DEV/util-cdac/li` provide the in-network
 **Points of Interception (POIs)** and the X1/X2/X3 interfaces that let SD-Core meet
 a Communication Service Provider's Lawful Interception (LI) obligations. They are
 imported by the AMF, SMF, and UPF.
@@ -108,10 +108,14 @@ Three network functions act as POIs:
   the switch false.
 - **Security:** X1/X2/X3 all use mutual TLS with credentials from a dedicated LI
   PKI, kept separate from the SBI certificates. Verification is never skipped.
+  TLS 1.3 is required by default, which is the only version in which Go
+  negotiates its hybrid post-quantum key exchange; a TLS 1.3 peer that does not
+  offer one still gets a classical key exchange. A peer that only speaks TLS 1.2
+  needs the floor lowered with `tlsMinVersion` — see *[TLS version](#tls-version)*.
 
 ### Package layout
 
-Each package is imported as `github.com/omec-project/util/li/<package>`.
+Each package is imported as `github.com/5GC-DEV/util-cdac/li/<package>`.
 
 | Package | Purpose |
 |---------|---------|
@@ -211,7 +215,7 @@ more expensive than one read here.
 | **Scope** | HI1/HI2/HI3 and delivery to the LEMF | The mediation function's role, not a POI's |
 | | 4G/LTE interception (MME, S-GW) | 5G only |
 | | IMS/voice and SMS content | |
-| | Location detail beyond the mandatory minimum | Records carry the minimal `Location` the schema requires; richer detail is deferred |
+| | Location detail beyond the mandatory minimum | `li/iri` models the NR user location (tracking area, NR cell global identity); this AMF and SMF do not yet fill it, and E-UTRA, non-3GPP, age, timestamp and additional-cell detail are not modelled |
 
 #### Where a task's product goes
 
@@ -760,7 +764,7 @@ where somebody adding one will be looking.
 ## Which xIRI records this produces
 
 Every record type TS 33.128 defines for an AMF or SMF IRI-POI is listed here — produced,
-or out of scope with the reason. The set is the `AMF*` and `SMF*` alternatives of
+not produced, or out of scope, with the reason. The set is the `AMF*` and `SMF*` alternatives of
 `XIRIEvent` in `TS33128Payloads.asn`: **14 for the AMF, 11 for the SMF**. Sixteen are
 produced.
 
@@ -772,9 +776,9 @@ mandates for procedures these functions perform.
 
 | Record | Status |
 |---|---|
-| `AMFRegistration` | Produced |
+| `AMFRegistration` | Produced — for every registration type, mobility registration updating included. Clause 6.2.2.2.4 puts the location a procedure that produces another xIRI obtains into that xIRI, so a mobility registration update is an `AMFRegistration` (registration type mobility), which carries the location once the AMF fills `location`, rather than an `AMFLocationUpdate` |
 | `AMFDeregistration` | Produced |
-| `AMFLocationUpdate` | Produced — on a mobility registration update. The `Location` subtree is the minimal `currentLocation` form; cell and TAI detail is deferred |
+| `AMFLocationUpdate` | Produced — on the three events clause 6.2.2.2.4 requires: the PATH SWITCH REQUEST of an Xn handover, the HANDOVER NOTIFY of an N2 handover, and a PDU SESSION RESOURCE MODIFY INDICATION. A task scoped to identifier association receives no `AMFRegistration` (clause 6.2.2.2.1), so it receives an `AMFLocationUpdate` for a mobility registration update instead. `li/iri` can carry `locationInfo.userLocation` (the tracking area and NR cell of NGAP's User Location Information); this AMF does not yet fill it, so the `Location` it sends is `currentLocation` only |
 | `AMFStartOfInterceptionWithRegisteredUE` | Produced |
 | `AMFUnsuccessfulProcedure` | Produced — on a registration reject |
 | `AMFIdentifierAssociation` | Produced |
@@ -785,7 +789,7 @@ mandates for procedures these functions perform.
 | `AMFRANHandoverRequest` | Produced — **not exercised end to end**, as above. Despite the name, clause 6.2.2.2.9.3 triggers it on the AMF *receiving* the HANDOVER REQUEST ACKNOWLEDGE |
 | `AMFRANTraceReport` | **Out of scope — the AMF is never a trace collection NE.** It does handle CELL TRAFFIC TRACE, one of the record's four trigger events, so this is not "trace is ignored". What cannot be populated is the mandatory `aMFTraceData`: the TS 32.423 XML an AMF sends to a trace collection entity when it *is* that entity. This AMF originates no trace session and delivers no trace data, so there is no value for the field, and a record with an empty one would encode cleanly and assert something false. In scope the day trace activation is wired up |
 | `AMFUEConfigurationUpdate` | **Out of scope — the specification contradicts itself.** `gUTI [2]` is typed `GUTI`, which in the module is the EPS shape (`mMEGroupID`, `mMECode`, `mTMSI`), while the field's own prose calls it the "Current 5G-GUTI". The two differ in member count and member type, so no record satisfies both readings. Checked upstream rather than assumed: unchanged in Forge `main` for r18, and still `gUTI [2] GUTI` in **r19 version7**, whose changelog runs to V19.7.0 with no entry touching `GUTI` or `FiveGGUTI` — while r19's own `AMFRegistration` continues to use `FiveGGUTI`. Populating the EPS shape would mean deriving an MME identity this AMF does not have; emitting a `FiveGGUTI` would fail conformance against the published module. Revisit if a later release changes the type |
-| `AMFPositioningInfoTransfer` | **Out of scope — this AMF has no LMF.** All four trigger events in clause 6.2.2.2.8 are exchanges with an LMF (`N1N2MessageTransfer` from it, `N2InfoNotify` and `N1MessageNotify` to it), under the overarching condition that a message is "exchanged between the LMF and NG-RAN via the AMF". This AMF decodes an uplink NRPPa PDU, stores the routing id and drops it — there is no LMF integration, so no exchange. The mandatory `lcsCorrelationId` confirms it independently: it is the TS 29.572 correlation id from those same LMF messages, not the NGAP routing id. In scope the day an LMF is deployed. `li/iri` defines the record already |
+| `AMFPositioningInfoTransfer` | **Not produced, and one of its triggers occurs.** Clause 6.2.2.2.8 names four events, each an exchange with an LMF. The AMF performs one: it accepts an `N1N2MessageTransfer` carrying an LPP message and relays it to the UE in a DL NAS TRANSPORT; that request can carry the `lcsCorrelationId` the record makes mandatory. It performs none of the other three: it refuses an uplink LPP message (a UL NAS TRANSPORT whose payload container type is LPP), takes no NRPPa in an `N1N2MessageTransfer`, and decodes an uplink NRPPa PDU, keeps its routing id and forwards it nowhere, so no `N2InfoNotify` or `N1MessageNotify` reaches an LMF. The downlink LPP relay is not reported. `li/iri` defines the record |
 
 ### SMF (5 of 11)
 
@@ -795,7 +799,7 @@ mandates for procedures these functions perform.
 | `SMFPDUSessionModification` | Produced |
 | `SMFPDUSessionRelease` | Produced |
 | `SMFStartOfInterceptionWithEstablishedPDUSession` | Produced |
-| `SMFUnsuccessfulProcedure` | Produced — on all nineteen paths that refuse a procedure: sixteen establishment rejects and three release rejects. Modification reject, modification-command reject and 5GSM STATUS are the specification's other triggers and do not occur in this SMF |
+| `SMFUnsuccessfulProcedure` | Produced, with failed procedure type: **establishment** — on every PDU SESSION ESTABLISHMENT REJECT, whether the SMF refuses the request or its PFCP session establishment fails, except that a session whose establishment was already reported when a later UPF failed it is reported released instead; **release** — on five refusals: a UE's PDU SESSION RELEASE REQUEST naming a session other than the context's, or a session never established, both answered with a PDU SESSION RELEASE REJECT, cause 43 (invalid PDU session identity); and an `Nsmf_PDUSession_ReleaseSMContext` whose PFCP session deletion the UPF refuses, or that ends in an unexpected PFCP outcome, both answered with a PDU SESSION RELEASE REJECT, cause 31 (request rejected, unspecified), or whose deletion times out, answered with HTTP 500 and reported with cause 31; **modification** — on a modification the SMF has already reported (`SMFPDUSessionModification`) whose PFCP session modification fails, refused by the UPF or unanswered, reported with cause 31. **Not produced** for two triggers clause 6.2.3.2.6 names that this SMF meets: the PDU SESSION MODIFICATION REJECT it sends to refuse a UE-requested modification, and a PDU SESSION MODIFICATION COMMAND REJECT it receives from the UE. 5GSM STATUS, the remaining trigger, is neither sent nor handled |
 | `SMFMAPDUSessionEstablishment` | **Out of scope — no multi-access sessions.** The SMF implements no ATSSS, so the procedure cannot occur |
 | `SMFMAPDUSessionModification` | Out of scope, as above |
 | `SMFMAPDUSessionRelease` | Out of scope, as above |
@@ -826,7 +830,7 @@ field omitted whenever it equals its type's zero could encode `true` and never `
 `false` is the ordinary value here.
 
 `AMFPositioningInfoTransfer` models `sUCI` and populates it from nowhere, because no point of
-interception emits that record at all. See the out-of-scope note above.
+interception emits that record at all. See its row above.
 
 ### What has not been observed on a live network
 
@@ -919,6 +923,8 @@ configuration:
     cert: "/etc/li/certs/tls.crt"         # X0-pre-provisioned LI certificate
     key: "/etc/li/certs/tls.key"          #   its private key
     caCert: "/etc/li/certs/ca.crt"        #   the LI CA trust anchor
+    # tlsMinVersion: "1.3"                # lowest TLS version on X1/X2/X3: "1.3" (default) or "1.2",
+                                          # for an ADMF or MDF that only speaks TLS 1.2
     # --- SMF only: content of communication ---
     # The SMF is the CC triggering function. It tasks the interception point in
     # each UPF over that UPF's X1 endpoint, passing the warrant, the session's
@@ -951,10 +957,11 @@ Add a top-level `li` block in `upf.jsonc`:
 {
   // ... existing UPF configuration ...
   "li": {
-    "x3_sockaddr": "/tmp/li_x3",         // must match the datapath's LI_X3_SOCKET_PATH (see below)
+    "x3_sockaddr": "/tmp/li_x3",         // required; must match the datapath's LI_X3_SOCKET_PATH (see below)
     "cert": "/etc/li/certs/tls.crt",     // X0-pre-provisioned LI certificate
     "key": "/etc/li/certs/tls.key",      //   its private key
     "ca_cert": "/etc/li/certs/ca.crt",   //   the LI CA trust anchor
+    // "tls_min_version": "1.3",         // optional: "1.3" (default) or "1.2"
     "ne_id": "upf-1",                    // this NE's identifier
     "x1_listen": ":8443",                // the triggering interface the SMF tasks it over
     "tf_id": "smf-1",                    // the only element permitted to task it
@@ -970,8 +977,8 @@ under which warrant, and where to deliver the content — so `x1_listen` and `tf
 are as essential as the credentials. Without them the UPF can duplicate a
 subscriber's traffic but cannot learn whose warrant the copies serve, and content
 that cannot be attributed to a warrant is discarded by any mediation function that
-receives it. The UPF refuses to start if either is missing, rather than running in
-that state.
+receives it. If either is missing the UPF does not start the content shipper, so
+nothing is intercepted, and it keeps forwarding.
 
 `tf_id` names the *only* element permitted to task it. The identity is checked
 against the certificate the peer presents, so a certificate the LI CA issued to
@@ -985,25 +992,51 @@ The UPF also requires the **content-egress datapath** to be active:
   tee drops a tasked subscriber's traffic outright, because the PFCP agent marks it
   with a forwarding action that such a pipeline has no gate for.
 - Set the BESS container's `LI_X3_SOCKET_PATH` environment variable to the **same
-  path** as `li.x3_sockaddr` (both default to `/tmp/li_x3`).
+  path** as `li.x3_sockaddr`. The pipeline defaults it to `/tmp/li_x3`. `x3_sockaddr`
+  has no default: without it the content shipper does not start, so nothing is
+  intercepted, while the UPF keeps forwarding.
 - The BESS and pfcpiface containers must **share** that socket path (e.g. an
   `emptyDir` volume mounted at its directory in both containers), so the datapath
-  can tee copies to the socket the pfcpiface agent reads.
+  can tee copies to the socket the pfcpiface agent reads. Use a filesystem path: a
+  path beginning with `@` is an abstract socket, which has no file mode and is open to
+  every process in the network namespace.
+- The socket is the only access control on intercepted content inside the pod. bessd
+  creates it with mode `0755`, so only root (or `CAP_DAC_OVERRIDE`) can connect, and
+  neither end authenticates the other. Keep the directory to the BESS and pfcpiface
+  containers. bessd serves one reader at a time: whoever connects first receives every
+  copy, and on a UPF with no `li` block nobody has claimed it.
+- Two optional BESS environment variables size the egress. `LI_EGRESS_QUEUE_PACKETS`
+  is the depth of the queue in front of the socket, a power of two from 4 to 16384.
+  The default is 16384, which is also BESS's maximum for a `Queue`, so it can be
+  lowered but not raised. `LI_X3_SNDBUF` is bessd's send buffer on the connected
+  socket, from 0 to 1073741823 bytes, and is what holds copies while the agent is not
+  reading. 0 or unset keeps the kernel default (`net.core.wmem_default`), and without
+  `CAP_NET_ADMIN` `net.core.wmem_max` caps the value. A value outside either range is
+  replaced by the default, so it cannot stop the pipeline loading. The replacement is
+  silent, and bessd logs the send buffer the socket was given only when it runs with
+  `-v=1`: a line naming either setting would tell anyone reading bessd's log that the
+  UPF is LI-provisioned.
 
-> **Upgrade the BESS pipeline before, or with, the PFCP agent — never after.**
-> This applies to **every** UPF, including ones with no `li` block at all, and it
-> is the one ordering constraint LI adds to an existing deployment.
+> **Deploy the BESS pipeline and the PFCP agent from the same release, and restart
+> them together.** This applies to **every** UPF, including ones with no `li` block
+> at all, and it is the one upgrade constraint LI adds to an existing deployment.
 >
 > The agent writes an extra `fwd_action` value on every FAR it installs, which the
 > pipeline's `farLookup::ExactMatch` must declare. BESS rejects a rule whose value
-> count does not match the table, so an agent from an LI-capable image running
-> against a pipeline from an older one fails **every** FAR insertion — no
-> forwarding rules at all, for any subscriber, tasked or not. The two ship as
-> separate images (`upf-pfcpiface` and `upf-bess`), so nothing prevents them being
-> rolled independently. Pin both to the same release, or roll `upf-bess` first.
+> count does not match the table, in both directions: an LI-capable agent against an
+> older pipeline, and an older agent against an LI-capable pipeline, each fail
+> **every** FAR insertion — no forwarding rules at all, for any subscriber, tasked
+> or not. The two ship as separate images (`upf-pfcpiface` and `upf-bess`), so
+> nothing prevents them being rolled independently. Deploy both from the same
+> release and restart them together; neither order of a rolling upgrade is safe.
 >
-> The failure is loud (no user-plane forwarding) rather than silent, but it is a
-> full data-plane outage and it looks nothing like a lawful-interception problem.
+> What the SMF sees depends on the agent. An agent that checks the answer to a FAR
+> insertion (upf v2.6.3 on) rejects the session. An older one accepts it with no
+> FARs, so the session forwards nothing and the only trace is the agent log line
+> `farLookup method failed with resp: ... rule has incorrect number of values`.
+> Nothing detects the mismatch at start-up: the pod is ready and the PFCP
+> association and heartbeats succeed. It is a full data-plane outage that looks
+> nothing like a lawful-interception problem.
 
 ### Deploying with Helm or OnRamp
 
@@ -1029,7 +1062,7 @@ are written by hand.
 | AMF/SMF (`configuration.li`) | UPF (`li`) | Meaning | Required |
 |---|---|---|---|
 | `x1Listen` | — | X1 listener bind address (ADMF → NF) | AMF/SMF: yes |
-| `mdf2` | — | xIRI (X2) delivery **default**, `host:port`. Used only for a task that names no destination at all — see *[Where a task's product goes](#where-a-tasks-product-goes)* | AMF/SMF: yes |
+| `mdf2` | — | xIRI (X2) delivery **default**, `host:port`. Used only for a task that names no destination at all — see *[Where a task's product goes](#where-a-tasks-product-goes)* | AMF/SMF: no. A task naming its own X2 destination needs none; one naming no destination is refused when none is configured (3000 on activation, 3001 on modification) — on the SMF, one that orders xIRI |
 | `destinations` | — | Pre-shared DID→endpoint mappings, a list of `{did, deliveryType, address}`. `did` must be a UUID, `deliveryType` one of `X2Only`/`X3Only`/`X2andX3`, `address` a `host:port`. An entry that is not all three is dropped rather than half-applied | AMF/SMF: optional |
 | `mdf3` | — | xCC (X3) delivery **default**, `host:port`. The CC triggering function provisions a task's own X3 destinations at each UPF it triggers and names them on the trigger; this serves only a task that names no destination at all — see *[Where a task's product goes](#where-a-tasks-product-goes)* | SMF: with `upfTriggers` |
 | `upfTriggers` | — | Per-UPF triggering endpoints (`nodeId`, `x1Url`, `neId`) | SMF: for CC |
@@ -1037,6 +1070,7 @@ are written by hand.
 | — | `tf_id` | Identifier of the element permitted to task this UPF | UPF: yes |
 | `neId` | `ne_id` | This network element's identifier | yes |
 | `cert` / `key` / `caCert` | `cert` / `key` / `ca_cert` | LI PKI credential file paths | yes |
+| `tlsMinVersion` | `tls_min_version` | Lowest TLS version accepted on X1, X2 and X3, in both roles: `"1.3"` or `"1.2"` (a `TLS`/`TLSv` prefix is accepted). Unset means `"1.3"`; any other value keeps interception from starting, as any invalid `li` setting does. Set `"1.2"` only for an ADMF or mediation function that cannot do TLS 1.3 — see *[TLS version](#tls-version)* | optional |
 | `admfUrl` | `admf_url` | ADMF X1 endpoint for NE-initiated fault reports | optional |
 | `admfId` | `admf_id` | Responsible ADMF identifier — on the AMF/SMF it also restricts who may task the NF (recommended). **Unset, any peer the LI CA certified may act as the ADMF**, including another network element's certificate, since the identity binding carries no role — see *[Restricting who can reach X1](#restricting-who-can-reach-x1)* | optional |
 | `keepaliveTimeout` | `keepalive_timeout` | TIME_P2 of the TS 103 221-1 clause 6.6.2 keepalive procedure: how long without an X1 request before fault 9050 is reported (Go duration; default `1h`). Set it longer than the ADMF's keepalive cadence, since the procedure ends in deactivating all tasks. The UPF also accepts the deprecated `trigger_keepalive`; setting both to different values is refused | optional |
@@ -1075,6 +1109,40 @@ and NE "implement time synchronization where possible", and TS 103 221-2 clause 
 that it "does not assume that clocks on different POIs are synchronized" and that timestamps
 "will not in general permit re-ordering". Run NTP or PTP on every node that hosts one of
 these functions.
+
+### TLS version
+
+Every LI connection the network functions build from their LI credentials — X1 in both
+directions, the SMF's triggering of each UPF, and X2/X3 delivery — requires **TLS 1.3**
+unless `tlsMinVersion` (UPF: `tls_min_version`) lowers the floor to `"1.2"`. A caller of
+these packages that passes its own `*tls.Config` keeps that configuration's `MinVersion`;
+an outbound X1 connection given none is always TLS 1.3.
+
+Both floors conform. TS 103 221-1 clause 8.2.2 and TS 103 221-2 clause 6.2.2 require "at
+least version 1.2" and say new implementations should support TLS 1.3. TLS 1.3 is the
+default because it is the only version in which Go negotiates its hybrid post-quantum key
+exchange (`X25519MLKEM768` first, and, depending on the Go version the network function
+is built with, the other ML-KEM hybrids in `crypto/tls`'s defaults). Over TLS 1.2 the key
+exchange is classical, so intercept product recorded off the wire today could be decrypted
+once a quantum computer can break elliptic-curve Diffie–Hellman. The floor does not require
+the hybrid: a TLS 1.3 peer that does not offer one, such as one built on OpenSSL before 3.5,
+negotiates a classical key exchange.
+
+What the floor changes is only what happens with a peer that **cannot** do TLS 1.3:
+
+| Floor | Peer speaks TLS 1.3 | Peer speaks only TLS 1.2 |
+|---|---|---|
+| `"1.3"` (default) | TLS 1.3, hybrid post-quantum key exchange if the peer offers one | handshake refused |
+| `"1.2"` | TLS 1.3, hybrid post-quantum key exchange if the peer offers one | TLS 1.2, classical key exchange, no warning |
+
+Lowering the floor does not let an on-path attacker push two TLS 1.3 peers down to
+TLS 1.2: TLS 1.3's downgrade protection (RFC 8446 section 4.1.3) refuses that. So set
+`"1.2"` only for an ADMF or mediation function known to lack TLS 1.3, and treat its
+connections as not quantum-resistant. A refused handshake against such a peer shows at
+the NF as an X2/X3 refusal (`mdfUnreachable`) or a failed X1 exchange, and typically at
+the peer as a `protocol_version` alert.
+
+The cipher suites and key exchanges are Go's defaults and are not configurable here.
 
 ### Certificate requirements
 
@@ -1259,7 +1327,7 @@ lists the open gaps across all three in one place — start there.**
   leaves a visible gap rather than being renumbered over.
 - `iri/CONFORMANCE.md` — the TS 33.128 records, bounded to those these packages encode, with
   the M/C/O verdict for every field the published ASN.1 module defines and they do not
-  populate.
+  model, and the modelled fields the AMF and SMF do not yet fill.
 
 The X2/X3 and IRI dispositions are readings rather than checks, and each says which of its
 statements are: ETSI publishes nothing machine-readable for X2/X3 framing, and the M/C/O

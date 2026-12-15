@@ -4,6 +4,7 @@
 package x1
 
 import (
+	"crypto/tls"
 	"errors"
 	"io"
 	"net/http"
@@ -11,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // answeringWith replaces one envelope field of an otherwise conformant response,
@@ -499,5 +500,13 @@ func TestPopulatedLIT3ArmsCountsEveryArm(t *testing.T) {
 		if got := populatedLIT3Arms(c.id); got != c.want {
 			t.Errorf("%s: counted %d arms, want %d", c.name, got, c.want)
 		}
+	}
+}
+
+// An outbound X1 connection given no TLS configuration of its own gets the same TLS 1.3
+// floor as the LI configurations mtls builds.
+func TestBindingTLSConfigDefaultFloor(t *testing.T) {
+	if got := bindingTLSConfig(nil, true, "ADMF", "admf-1").MinVersion; got != tls.VersionTLS13 {
+		t.Errorf("bindingTLSConfig(nil) MinVersion = %#04x, want TLS 1.3", got)
 	}
 }

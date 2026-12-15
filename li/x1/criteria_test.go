@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // The element names below are taken from the published schemas — the plain

@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // ownedTask is a task with every slice field populated, so a test can overwrite each of

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // TestTheShapeCheckIsLinearInAnExtensionsContent: an extension placeholder's content is an xs:any

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // statusOf asks the element for its own status the way a provisioning function does, and

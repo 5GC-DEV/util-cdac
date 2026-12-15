@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // Store is a concurrency-safe set of active interception tasks. The zero value

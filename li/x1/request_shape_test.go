@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // emptyRequestXML is an X1Request carrying no message, which the schema forbids: both the

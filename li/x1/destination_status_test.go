@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // TestAnUnreachableDestinationIsNotReportedAsWorking: one element must not make two
