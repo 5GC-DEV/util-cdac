@@ -22,8 +22,8 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/omec-project/util/li/mtls"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/mtls"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // Requester is the requesting side of X1 — the role TS 103 221-1 calls the "ADMF". A

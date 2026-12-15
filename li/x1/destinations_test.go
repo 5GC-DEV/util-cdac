@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // The subject of this file is where a task's product goes, and what happens to the task

@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Shared Go libraries used by the network functions of the
 [Aether SD-Core](https://github.com/omec-project) 5G core. The repository is a
-single Go module, `github.com/omec-project/util`; import only the packages you need.
+single Go module, `github.com/5GC-DEV/util-cdac`; import only the packages you need.
 
 ## Packages
 

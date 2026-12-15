@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // testProcedure is the clause 6.6.2 procedure at its default timers, written out so a test

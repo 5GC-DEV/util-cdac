@@ -6,7 +6,7 @@ package x1
 import (
 	"testing"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // TestEachPortArmIsHeldToItsOwnType: TS 103 280 types TCPPort as minExclusive 1 and UDPPort

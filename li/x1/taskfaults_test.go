@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 const secondTestXID = types.XID("50b93d1e-1b53-4d63-aacb-e4d99811bc0c")

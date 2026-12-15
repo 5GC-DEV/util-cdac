@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // hookedADMF acknowledges every report, running before each answer the hook the test sets,

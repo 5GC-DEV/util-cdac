@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // twoGPSIs is the fixture's task naming a second GPSI beside its first: two values of a
