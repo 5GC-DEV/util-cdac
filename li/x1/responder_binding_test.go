@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // liCert issues a certificate from a throwaway LI CA. binding, when non-empty, is

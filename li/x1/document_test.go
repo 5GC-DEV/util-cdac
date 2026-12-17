@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // TestABodyThatIsNotOneDocumentIsATopLevelError: xml.Unmarshal reads the first element and

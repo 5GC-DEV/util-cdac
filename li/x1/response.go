@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // Each X1 response type defines its own body, and they are not variations on one shape: a

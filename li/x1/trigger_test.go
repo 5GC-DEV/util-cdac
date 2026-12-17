@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/omec-project/util/li/store"
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/store"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 func testTrigger() Trigger {

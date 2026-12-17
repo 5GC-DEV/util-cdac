@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // TestATaskEndedAfterTheSampleIsNotReported: the watcher decides on a fault from a snapshot and

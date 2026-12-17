@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # li — Lawful Interception for SD-Core
 
-The packages under `github.com/omec-project/util/li` provide the in-network
+The packages under `github.com/5GC-DEV/util-cdac/li` provide the in-network
 **Points of Interception (POIs)** and the X1/X2/X3 interfaces that let SD-Core meet
 a Communication Service Provider's Lawful Interception (LI) obligations. They are
 imported by the AMF, SMF, and UPF.
@@ -111,7 +111,7 @@ Three network functions act as POIs:
 
 ### Package layout
 
-Each package is imported as `github.com/omec-project/util/li/<package>`.
+Each package is imported as `github.com/5GC-DEV/util-cdac/li/<package>`.
 
 | Package | Purpose |
 |---------|---------|

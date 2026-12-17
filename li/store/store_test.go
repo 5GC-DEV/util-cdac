@@ -6,7 +6,7 @@ package store
 import (
 	"testing"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 func supi(v string) types.TargetIdentifier {

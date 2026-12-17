@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // TestABusyServerAnswers503: the server serves at most maxConcurrentRequests at once. A request

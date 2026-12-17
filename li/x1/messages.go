@@ -20,7 +20,7 @@ import (
 	"net/netip"
 	"strings"
 
-	"github.com/omec-project/util/li/types"
+	"github.com/5GC-DEV/util-cdac/li/types"
 )
 
 // Namespace is the ETSI TS 103 221-1 X1 XML namespace. The message-type

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/omec-project/util/li/store"
+	"github.com/5GC-DEV/util-cdac/li/store"
 )
 
 // Generic Objects divide in two, and TS 103 221-1 divides them, so this element does too.
